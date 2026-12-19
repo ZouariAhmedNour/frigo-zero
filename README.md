@@ -1,17 +1,26 @@
-# frigo_zero
+# 🧊 Frigo Zéro
 
-A new Flutter project.
+Application mobile Flutter anti-gaspillage : scanne ton ticket de caisse, visualise ton frigo et reçois des recettes avec les aliments qui vont bientôt périmer.
 
-## Getting Started
+## Stack
+- **Flutter** · architecture **MVVM** organisée par feature
+- **Riverpod** (état et injection de dépendances) · **go_router** (navigation)
+- **Firebase** Authentication + Cloud Firestore · **Cloudinary** (images)
+- **ML Kit** (OCR sur l'appareil) · **Gemini via Firebase AI Logic**
 
-This project is a starting point for a Flutter application.
+## Architecture
+```
+lib/
+├── core/            # thème, router, widgets et utilitaires partagés
+└── features/
+    └── <feature>/
+        ├── domain/        # modèles + interfaces de repository
+        ├── data/          # implémentations (Firebase, Cloudinary, ML Kit…)
+        └── presentation/  # views (widgets) + viewmodels (Riverpod Notifiers)
+```
 
-A few resources to get you started if this is your first Flutter project:
-
-- [Learn Flutter](https://docs.flutter.dev/get-started/learn-flutter)
-- [Write your first Flutter app](https://docs.flutter.dev/get-started/codelab)
-- [Flutter learning resources](https://docs.flutter.dev/reference/learning-resources)
-
-For help getting started with Flutter development, view the
-[online documentation](https://docs.flutter.dev/), which offers tutorials,
-samples, guidance on mobile development, and a full API reference.
+## Lancer le projet
+```bash
+flutter pub get
+flutter run
+```
