@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:frigo_zero/core/router/app_router.dart';
 import 'package:frigo_zero/core/theme/app_theme.dart';

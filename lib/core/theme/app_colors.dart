@@ -1,5 +1,5 @@
 
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// Palette de l'application : vert « frais » + codes couleur de fraîcheur.
 abstract final class AppColors {
