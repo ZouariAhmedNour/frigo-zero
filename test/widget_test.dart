@@ -16,11 +16,11 @@ Future<void> _pumpApp(WidgetTester tester, {required bool online}) async {
 }
 
 void main() {
-  testWidgets("L'app démarre sur l'écran du frigo", (tester) async {
+  testWidgets("L'app démarre sur l'écran de connexion", (tester) async {
     await _pumpApp(tester, online: true);
 
-    expect(find.text('Frigo Zéro'), findsOneWidget);
-    expect(find.text('Mon frigo'), findsOneWidget);
+    expect(find.text('Bon retour !'), findsOneWidget);
+    expect(find.text('Se connecter'), findsOneWidget);
     expect(find.textContaining('Hors ligne'), findsNothing);
   });
 
