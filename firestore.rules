@@ -1,0 +1,38 @@
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // L'utilisateur connecté, avec un email vérifié, est le propriétaire.
+    function isOwner(userId) {
+      return request.auth != null
+        && request.auth.uid == userId
+        && request.auth.token.email_verified == true;
+    }
+
+    // Validation des données d'un aliment avant écriture.
+    function isValidItem() {
+      let item = request.resource.data;
+      return item.name is string
+        && item.name.size() > 0 && item.name.size() <= 60
+        && item.category is string
+        && item.quantity is int
+        && item.quantity > 0 && item.quantity <= 999
+        && item.purchaseDate is timestamp
+        && item.expiryDate is timestamp;
+    }
+
+    // Document de profil de l'utilisateur (utilisé à la PR 8).
+    match /users/{userId} {
+      allow read, write: if isOwner(userId);
+
+      // Ses aliments.
+      match /items/{itemId} {
+        allow read, delete: if isOwner(userId);
+        allow create, update: if isOwner(userId) && isValidItem();
+      }
+    }
+
+    // Tout le reste est interdit par défaut.
+  }
+}
