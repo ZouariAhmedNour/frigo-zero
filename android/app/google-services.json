@@ -1,0 +1,47 @@
+{
+  "project_info": {
+    "project_number": "506683060530",
+    "project_id": "frigo-zero",
+    "storage_bucket": "frigo-zero.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:506683060530:android:2da8fa94cafbd54d5f672b",
+        "android_client_info": {
+          "package_name": "com.zouariahmed.frigo_zero"
+        }
+      },
+      "oauth_client": [
+        {
+          "client_id": "506683060530-qcqv828bpskhklveg41bvtl4f50dpm49.apps.googleusercontent.com",
+          "client_type": 1,
+          "android_info": {
+            "package_name": "com.zouariahmed.frigo_zero",
+            "certificate_hash": "41ce38fbfbedf4052ab54dfd79861a7c87aca74e"
+          }
+        },
+        {
+          "client_id": "506683060530-pu0q6b9ogv6bskgc51i7nbpg6e0a8uht.apps.googleusercontent.com",
+          "client_type": 3
+        }
+      ],
+      "api_key": [
+        {
+          "current_key": "AIzaSyCxWlzPyg60uBENFERWFwt950j5ZZj4EcM"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": [
+            {
+              "client_id": "506683060530-pu0q6b9ogv6bskgc51i7nbpg6e0a8uht.apps.googleusercontent.com",
+              "client_type": 3
+            }
+          ]
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}
