@@ -1,7 +1,9 @@
-import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:frigo_zero/core/router/app_router.dart';
-import 'package:frigo_zero/core/theme/app_theme.dart';
+import 'package:material_ui/material_ui.dart';
+
+import 'core/router/app_router.dart';
+import 'core/theme/app_theme.dart';
+import 'core/widgets/offline_banner.dart';
 
 class FrigoZeroApp extends ConsumerWidget {
   const FrigoZeroApp({super.key});
@@ -17,6 +19,8 @@ class FrigoZeroApp extends ConsumerWidget {
       darkTheme: AppTheme.dark,
       themeMode: ThemeMode.system,
       routerConfig: router,
+      builder: (context, child) =>
+          OfflineBanner(child: child ?? const SizedBox.shrink()),
     );
   }
 }
