@@ -20,6 +20,9 @@ abstract interface class AuthRepository {
     required String password,
   });
 
+  /// Connexion avec un compte Google (crée le compte s'il n'existe pas).
+  Future<Result<void>> signInWithGoogle();
+
   Future<Result<void>> sendPasswordResetEmail(String email);
 
   Future<Result<void>> sendEmailVerification();
