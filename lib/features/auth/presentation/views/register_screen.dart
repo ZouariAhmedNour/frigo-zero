@@ -1,15 +1,14 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../../../core/presentation/form_view_model.dart';
-import '../../../../core/router/routes.dart';
 import '../../../../core/utils/context_extensions.dart';
 import '../../../../core/utils/validators.dart';
 import '../../../../core/widgets/loading_button.dart';
 import '../viewmodels/register_view_model.dart';
 import '../widgets/auth_scaffold.dart';
 import '../widgets/password_field.dart';
+import '../widgets/google_sign_in_button.dart';
 
 class RegisterScreen extends ConsumerStatefulWidget {
   const RegisterScreen({super.key});
@@ -46,7 +45,6 @@ class _RegisterScreenState extends ConsumerState<RegisterScreen> {
     if (!success || !mounted) return;
 
     context.showSuccessSnackBar('Compte créé ! Vérifie ta boîte mail.');
-    context.go(Routes.verifyEmail);
   }
 
   @override
@@ -111,6 +109,8 @@ class _RegisterScreenState extends ConsumerState<RegisterScreen> {
                 isLoading: isLoading,
                 onPressed: _submit,
               ),
+              const SizedBox(height: 24),
+              const GoogleSignInButton(),
             ],
           ),
         ),

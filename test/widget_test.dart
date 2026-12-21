@@ -2,12 +2,15 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:frigo_zero/app.dart';
 import 'package:frigo_zero/core/network/connectivity_provider.dart';
+import 'package:frigo_zero/features/auth/data/auth_providers.dart';
 
 Future<void> _pumpApp(WidgetTester tester, {required bool online}) async {
   await tester.pumpWidget(
     ProviderScope(
       overrides: [
         isOnlineProvider.overrideWith((ref) => Stream.value(online)),
+        // Personne de connecté : le router doit afficher l'écran de connexion.
+        authStateProvider.overrideWith((ref) => Stream.value(null)),
       ],
       child: const FrigoZeroApp(),
     ),
@@ -16,11 +19,11 @@ Future<void> _pumpApp(WidgetTester tester, {required bool online}) async {
 }
 
 void main() {
-  testWidgets("L'app démarre sur l'écran de connexion", (tester) async {
+  testWidgets('Sans session, le router affiche la connexion', (tester) async {
     await _pumpApp(tester, online: true);
 
     expect(find.text('Bon retour !'), findsOneWidget);
-    expect(find.text('Se connecter'), findsOneWidget);
+    expect(find.text('Continuer avec Google'), findsOneWidget);
     expect(find.textContaining('Hors ligne'), findsNothing);
   });
 

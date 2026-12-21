@@ -9,6 +9,7 @@ import '../../../../core/widgets/loading_button.dart';
 import '../viewmodels/login_view_model.dart';
 import '../widgets/auth_scaffold.dart';
 import '../widgets/password_field.dart';
+import '../widgets/google_sign_in_button.dart';
 
 class LoginScreen extends ConsumerStatefulWidget {
   const LoginScreen({super.key});
@@ -29,18 +30,16 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
     super.dispose();
   }
 
-  Future<void> _submit() async {
+    Future<void> _submit() async {
     FocusScope.of(context).unfocus();
     if (!_formKey.currentState!.validate()) return;
 
-    final viewModel = ref.read(loginViewModelProvider.notifier);
-    final success = await viewModel.signIn(
-      email: _emailController.text,
-      password: _passwordController.text,
-    );
-    if (!success || !mounted) return;
-
-    context.go(viewModel.isEmailVerified ? Routes.fridge : Routes.verifyEmail);
+    // En cas de succès, le router redirige automatiquement
+    // (vers le frigo, ou vers la vérification de l'email).
+    await ref.read(loginViewModelProvider.notifier).signIn(
+          email: _emailController.text,
+          password: _passwordController.text,
+        );
   }
 
   @override
@@ -90,6 +89,8 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
                 isLoading: isLoading,
                 onPressed: _submit,
               ),
+               const SizedBox(height: 24),
+              const GoogleSignInButton(),
               const SizedBox(height: 24),
               Wrap(
                 alignment: WrapAlignment.center,

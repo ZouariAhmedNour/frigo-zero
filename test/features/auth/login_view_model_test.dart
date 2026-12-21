@@ -47,6 +47,9 @@ class FakeAuthRepository implements AuthRepository {
 
   @override
   Future<void> signOut() async {}
+
+   @override
+  Future<Result<void>> signInWithGoogle() => throw UnimplementedError();
 }
 
 ProviderContainer _container(AuthRepository repository) {

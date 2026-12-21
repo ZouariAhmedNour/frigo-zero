@@ -15,8 +15,4 @@ class LoginViewModel extends FormViewModel {
             .read(authRepositoryProvider)
             .signIn(email: email, password: password),
       );
-
-  /// Après une connexion réussie : l'email est-il vérifié ?
-  bool get isEmailVerified =>
-      ref.read(authRepositoryProvider).currentUser?.emailVerified ?? false;
 }

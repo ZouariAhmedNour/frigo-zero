@@ -1,11 +1,9 @@
 import 'dart:async';
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../../../core/presentation/form_view_model.dart';
-import '../../../../core/router/routes.dart';
 import '../../../../core/utils/context_extensions.dart';
 import '../../../../core/widgets/loading_button.dart';
 import '../viewmodels/verify_email_view_model.dart';
@@ -46,13 +44,13 @@ class _VerifyEmailScreenState extends ConsumerState<VerifyEmailScreen> {
     });
   }
 
-  Future<void> _checkVerified() async {
+   Future<void> _checkVerified() async {
     final verified =
         await ref.read(verifyEmailViewModelProvider.notifier).checkVerified();
-    if (!verified || !mounted) return;
-
-    context.showSuccessSnackBar('Email vérifié, bienvenue ! 🎉');
-    context.go(Routes.fridge);
+    if (verified && mounted) {
+      // Le router redirige automatiquement vers le frigo.
+      context.showSuccessSnackBar('Email vérifié, bienvenue ! 🎉');
+    }
   }
 
   Future<void> _resend() async {
@@ -64,10 +62,8 @@ class _VerifyEmailScreenState extends ConsumerState<VerifyEmailScreen> {
     setState(_startCooldown);
   }
 
-  Future<void> _signOut() async {
-    await ref.read(verifyEmailViewModelProvider.notifier).signOut();
-    if (mounted) context.go(Routes.login);
-  }
+  Future<void> _signOut() =>
+      ref.read(verifyEmailViewModelProvider.notifier).signOut();
 
   @override
   Widget build(BuildContext context) {
