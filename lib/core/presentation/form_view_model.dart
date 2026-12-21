@@ -38,12 +38,13 @@ String failureMessage(Object error) =>
 
 extension FormErrorListener on WidgetRef {
   /// Affiche une SnackBar d'erreur chaque fois que [provider] passe en erreur.
+  /// Les annulations volontaires ([CancelledFailure]) sont ignorées.
   void listenForErrors(
     ProviderListenable<AsyncValue<void>> provider,
     BuildContext context,
   ) {
     listen(provider, (_, state) {
-      if (state case AsyncError(:final error)) {
+      if (state case AsyncError(:final error) when error is! CancelledFailure) {
         context.showErrorSnackBar(failureMessage(error));
       }
     });

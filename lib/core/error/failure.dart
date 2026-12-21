@@ -40,3 +40,9 @@ final class UnknownFailure extends Failure {
     super.message = 'Une erreur inattendue est survenue. Réessaie plus tard.',
   ]);
 }
+
+/// L'utilisateur a annulé l'action (ex. fermé le sélecteur de compte Google).
+/// Ce n'est pas une vraie erreur : aucun message n'est affiché.
+final class CancelledFailure extends Failure {
+  const CancelledFailure([super.message = 'Action annulée.']);
+}
