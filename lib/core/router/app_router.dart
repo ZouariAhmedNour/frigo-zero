@@ -1,20 +1,39 @@
+import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:frigo_zero/features/auth/presentation/views/splash_screen.dart';
+import 'package:frigo_zero/features/auth/presentation/widgets/sign_out_button.dart';
 import 'package:go_router/go_router.dart';
 
+import '../../features/auth/data/auth_providers.dart';
+import '../../features/auth/domain/app_user.dart';
 import '../../features/auth/presentation/views/forgot_password_screen.dart';
 import '../../features/auth/presentation/views/login_screen.dart';
 import '../../features/auth/presentation/views/register_screen.dart';
 import '../../features/auth/presentation/views/verify_email_screen.dart';
 import '../widgets/placeholder_screen.dart';
+import 'auth_redirect.dart';
 import 'routes.dart';
 
-/// Le router est exposé par Riverpod : à la PR 5, il écoutera l'état
-/// d'authentification pour rediriger automatiquement (session conservée).
 final routerProvider = Provider<GoRouter>((ref) {
-  return GoRouter(
-    // Temporaire : à la PR 5, la redirection choisira l'écran selon la session.
-    initialLocation: Routes.login,
+  // Pont entre Riverpod et go_router : le router se réévalue
+  // à chaque changement de l'état de connexion.
+  final authState = ValueNotifier<AsyncValue<AppUser?>>(const AsyncLoading());
+  ref.listen(
+    authStateProvider,
+    (_, next) => authState.value = next,
+    fireImmediately: true,
+  );
+
+  final router = GoRouter(
+    initialLocation: Routes.splash,
+    refreshListenable: authState,
+    redirect: (context, state) =>
+        authRedirect(authState.value, state.matchedLocation),
     routes: [
+      GoRoute(
+        path: Routes.splash,
+        builder: (context, state) => const SplashScreen(),
+      ),
       GoRoute(
         path: Routes.login,
         builder: (context, state) => const LoginScreen(),
@@ -33,11 +52,19 @@ final routerProvider = Provider<GoRouter>((ref) {
       ),
       GoRoute(
         path: Routes.fridge,
-        builder: (context, state) =>
-            const PlaceholderScreen(title: 'Mon frigo'),
+        builder: (context, state) => const PlaceholderScreen(
+          title: 'Mon frigo',
+          actions: [SignOutButton()],
+        ),
       ),
     ],
     errorBuilder: (context, state) =>
         const PlaceholderScreen(title: 'Page introuvable'),
   );
+
+  ref.onDispose(() {
+    router.dispose();
+    authState.dispose();
+  });
+  return router;
 });
