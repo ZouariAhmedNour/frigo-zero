@@ -27,3 +27,11 @@ final authRepositoryProvider = Provider<AuthRepository>(
 final authStateProvider = StreamProvider<AppUser?>(
   (ref) => ref.watch(authRepositoryProvider).authStateChanges(),
 );
+
+/// Identifiant de l'utilisateur connecté (`null` si personne).
+final currentUserIdProvider = Provider<String?>(
+  (ref) => switch (ref.watch(authStateProvider)) {
+    AsyncData(:final value) => value?.uid,
+    _ => null,
+  },
+);
