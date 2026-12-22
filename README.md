@@ -24,3 +24,6 @@ lib/
 flutter pub get
 flutter run
 ```
+
+## Crédits
+Illustrations 3D des aliments : [Fluent Emoji](https://github.com/microsoft/fluentui-emoji) © Microsoft, licence MIT.
