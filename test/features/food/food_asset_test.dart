@@ -25,4 +25,9 @@ void main() {
     expect(FoodAsset.fromName('Truc mystère'), isNull);
     expect(FoodAsset.forCategory(FoodCategory.meat), FoodAsset.meat);
   });
+
+   test('chaque illustration a un chemin de modèle 3D associé', () {
+    expect(FoodAsset.apple.modelPath, 'assets/models/apple.glb');
+    expect(FoodAsset.leafyGreen.modelPath, 'assets/models/leafy_green.glb');
+  });
 }
