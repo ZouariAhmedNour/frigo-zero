@@ -5,6 +5,9 @@ import '../../../../core/theme/app_colors.dart';
 import '../../../food/domain/food_item.dart';
 import '../../../food/presentation/food_asset.dart';
 import '../../../food/presentation/freshness_style.dart';
+import 'package:go_router/go_router.dart';
+
+import '../../../../core/router/routes.dart';
 
 /// Un aliment dans le frigo : illustration 3D + badge de péremption.
 /// Les aliments urgents ou périmés clignotent en rouge.
@@ -45,12 +48,24 @@ class FoodSprite extends StatelessWidget {
             Stack(
               clipBehavior: Clip.none,
               children: [
-                image,
+                // Marge en haut à gauche pour loger la bulle sans être coupée.
+                Padding(
+                  padding: const EdgeInsets.only(top: 10, left: 10),
+                  child: image,
+                ),
                 if (item.quantity > 1)
                   Positioned(
-                    top: -4,
+                    top: 6,
                     right: -8,
                     child: _QuantityChip(quantity: item.quantity),
+                  ),
+                if (freshness == Freshness.urgent)
+                  Positioned(
+                    top: 0,
+                    left: 0,
+                    child: _IdeaBubble(
+                      onTap: () => context.push(Routes.recipes),
+                    ),
                   ),
               ],
             ),
@@ -110,6 +125,39 @@ class _QuantityChip extends StatelessWidget {
           color: Colors.white,
           fontWeight: FontWeight.bold,
         ),
+      ),
+    );
+  }
+}
+
+/// Bulle « idée recette » qui flotte au-dessus d'un aliment urgent.
+class _IdeaBubble extends StatelessWidget {
+  const _IdeaBubble({required this.onTap});
+
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    return Semantics(
+      button: true,
+      label: 'Idées de recettes',
+      child: GestureDetector(
+        onTap: onTap,
+        child: Container(
+          width: 24,
+          height: 24,
+          alignment: Alignment.center,
+          decoration: const BoxDecoration(
+            color: Colors.white,
+            shape: BoxShape.circle,
+            boxShadow: [
+              BoxShadow(color: Color(0x33000000), blurRadius: 4, offset: Offset(0, 2)),
+            ],
+          ),
+          child: const Text('💡', style: TextStyle(fontSize: 13)),
+        )
+            .animate(onPlay: (controller) => controller.repeat(reverse: true))
+            .moveY(begin: -2, end: 2, duration: 900.ms),
       ),
     );
   }

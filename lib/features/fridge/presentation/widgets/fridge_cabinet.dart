@@ -8,6 +8,9 @@ import '../../../food/domain/food_item.dart';
 import 'fridge_door.dart';
 import 'fridge_interior.dart';
 import 'fridge_painters.dart';
+import 'package:go_router/go_router.dart';
+
+import '../../../../core/router/routes.dart';
 
 /// Le frigo complet : caisson 3D, intérieur en perspective, et porte qui
 /// pivote sur sa charnière (ressort physique) jusqu'à dépasser l'angle droit.
@@ -139,12 +142,28 @@ class _FridgeCabinetState extends State<FridgeCabinet>
           ),
         ),  
         const SizedBox(height: 16),
-        FilledButton.tonalIcon(
-          onPressed: _toggle,
-          icon: Icon(
-            _isOpen ? Icons.door_front_door_rounded : Icons.kitchen_rounded,
-          ),
-          label: Text(_isOpen ? 'Fermer le frigo' : 'Ouvrir le frigo'),
+         Row(
+          children: [
+            Expanded(
+              child: FilledButton.tonalIcon(
+                onPressed: _toggle,
+                icon: Icon(
+                  _isOpen ? Icons.door_front_door_rounded : Icons.kitchen_rounded,
+                ),
+                label: Text(_isOpen ? 'Fermer' : 'Ouvrir le frigo'),
+              ),
+            ),
+            if (_urgentCount > 0) ...[
+              const SizedBox(width: 12),
+              Expanded(
+                child: FilledButton.icon(
+                  onPressed: () => context.push(Routes.recipes),
+                  icon: const Icon(Icons.restaurant_rounded),
+                  label: const Text('Recettes'),
+                ),
+              ),
+            ],
+          ],
         ),
       ],
     );
