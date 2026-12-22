@@ -39,7 +39,7 @@ class FoodItemTile extends StatelessWidget {
           ),
         ),
         subtitle: Text(
-          '${item.category.label} · ${opened}exp. ${formatDate(item.expiryDate)}',
+          '${item.category.label} · ${opened}exp. ${formatDate(item.effectiveExpiryDate)}',
           maxLines: 1,
           overflow: TextOverflow.ellipsis,
         ),

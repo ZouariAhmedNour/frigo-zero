@@ -17,6 +17,7 @@ import '../../data/food_providers.dart';
 import '../../domain/food_category.dart';
 import '../../domain/food_item.dart';
 import '../viewmodels/food_actions_view_model.dart';
+import '../../../scan/presentation/expiry_scanner.dart';
 
 /// Ajout (`itemId == 'new'`) ou modification d'un aliment.
 class FoodFormScreen extends ConsumerWidget {
@@ -135,6 +136,15 @@ class _FoodFormState extends ConsumerState<FoodForm> {
     setState(() {
       _expiryDate = picked;
       _expirySource = ExpirySource.manual; // l'utilisateur confirme la date
+    });
+  }
+
+    Future<void> _scanExpiry() async {
+    final date = await scanExpiryDate(context, ref);
+    if (date == null || !mounted) return;
+    setState(() {
+      _expiryDate = date;
+      _expirySource = ExpirySource.scanned;
     });
   }
 
@@ -296,6 +306,14 @@ class _FoodFormState extends ConsumerState<FoodForm> {
                 date: _expiryDate,
                 onTap: _pickExpiryDate,
                 trailing: _ExpirySourceChip(source: _expirySource),
+              ),
+                            Align(
+                alignment: Alignment.centerLeft,
+                child: TextButton.icon(
+                  onPressed: _scanExpiry,
+                  icon: const Icon(Icons.document_scanner_outlined),
+                  label: const Text('Scanner la date sur l’emballage'),
+                ),
               ),
               if (_expirySource == ExpirySource.estimated)
                 Padding(

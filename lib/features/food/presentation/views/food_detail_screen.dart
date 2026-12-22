@@ -17,6 +17,7 @@ import '../freshness_style.dart';
 import '../viewmodels/food_actions_view_model.dart';
 import '../widgets/food_3d_view.dart';
 import '../widgets/freshness_badge.dart';
+import '../../../scan/presentation/expiry_scanner.dart';
 
 /// Fiche d'un aliment avec son modèle 3D interactif.
 class FoodDetailScreen extends ConsumerWidget {
@@ -77,6 +78,18 @@ class _FoodDetails extends ConsumerWidget {
     context.showSuccessSnackBar('« ${item.name} » supprimé.');
     context.pop();
     unawaited(actions.delete(item.id));
+  }
+
+    Future<void> _scanExpiry(BuildContext context, WidgetRef ref) async {
+    final date = await scanExpiryDate(context, ref);
+    if (date == null || !context.mounted) return;
+
+    final saved = await ref.read(foodActionsViewModelProvider.notifier).save(
+          item.copyWith(expiryDate: date, expirySource: ExpirySource.scanned),
+        );
+    if (saved && context.mounted) {
+      context.showSuccessSnackBar('Date mise à jour : ${formatDate(date)} ✅');
+    }
   }
 
   @override
@@ -147,11 +160,17 @@ class _FoodDetails extends ConsumerWidget {
                   label: 'Acheté le',
                   value: formatDate(item.purchaseDate),
                 ),
-                _InfoTile(
+               _InfoTile(
                   icon: Icons.event_outlined,
-                  label: 'Expire le',
+                  label: 'Date sur l’emballage',
                   value: '${formatDate(item.expiryDate)} (date $source)',
                 ),
+                if (item.isShortenedByOpening)
+                  _InfoTile(
+                    icon: Icons.warning_amber_rounded,
+                    label: 'Ouvert : à consommer avant le',
+                    value: formatDate(item.effectiveExpiryDate),
+                  ),
                 _InfoTile(
                   icon: Icons.lock_open_rounded,
                   label: 'Ouverture',
@@ -160,6 +179,12 @@ class _FoodDetails extends ConsumerWidget {
                       : 'Ouvert le ${formatDate(item.openedAt!)}',
                 ),
                 const SizedBox(height: 16),
+                OutlinedButton.icon(
+                  onPressed: () => _scanExpiry(context, ref),
+                  icon: const Icon(Icons.document_scanner_outlined),
+                  label: const Text('Scanner la date de l’emballage'),
+                ),
+                const SizedBox(height: 8),
                 FilledButton.tonalIcon(
                   onPressed: () => ref
                       .read(foodActionsViewModelProvider.notifier)
