@@ -14,6 +14,13 @@ enum FoodCategory {
 
   const FoodCategory(this.label, this.emoji, this.defaultShelfLifeDays);
 
+  /// Date de péremption estimée : date d'achat + durée de la catégorie.
+  DateTime estimateExpiry(DateTime purchaseDate) => DateTime(
+        purchaseDate.year,
+        purchaseDate.month,
+        purchaseDate.day + defaultShelfLifeDays,
+      );
+
   final String label;
   final String emoji;
   final int defaultShelfLifeDays;
