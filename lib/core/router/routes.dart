@@ -8,7 +8,13 @@ abstract final class Routes {
 
   static const fridge = '/';
   static const inventory = '/inventory';
-  static const itemForm = '/item';
-  static const scan = '/scan';
   static const profile = '/profile';
+  static const scan = '/scan';
+
+  /// Formulaire d'aliment : `/item/new` (ajout) ou `/item/{id}` (modification).
+  static const itemForm = '/item/:id';
+  static const newItemId = 'new';
+
+  static String item(String id) => '/item/$id';
+  static String get newItem => item(newItemId);
 }
