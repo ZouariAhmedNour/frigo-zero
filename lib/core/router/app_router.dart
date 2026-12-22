@@ -16,6 +16,7 @@ import '../widgets/app_shell.dart';
 import '../widgets/placeholder_screen.dart';
 import 'auth_redirect.dart';
 import 'routes.dart';
+import '../../features/fridge/presentation/views/fridge_screen.dart';
 
 final routerProvider = Provider<GoRouter>((ref) {
   // Pont entre Riverpod et go_router : le router se réévalue
@@ -63,8 +64,7 @@ final routerProvider = Provider<GoRouter>((ref) {
             routes: [
               GoRoute(
                 path: Routes.fridge,
-                builder: (context, state) =>
-                    const PlaceholderScreen(title: 'Mon frigo'),
+                builder: (context, state) => const FridgeScreen(),
               ),
             ],
           ),
