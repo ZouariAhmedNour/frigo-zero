@@ -18,6 +18,7 @@ import 'auth_redirect.dart';
 import 'routes.dart';
 import '../../features/fridge/presentation/views/fridge_screen.dart';
 import '../../features/food/presentation/views/food_detail_screen.dart';
+import '../../features/scan/presentation/views/scan_screen.dart';
 
 final routerProvider = Provider<GoRouter>((ref) {
   // Pont entre Riverpod et go_router : le router se réévalue
@@ -94,7 +95,11 @@ final routerProvider = Provider<GoRouter>((ref) {
         builder: (context, state) =>
             FoodFormScreen(itemId: state.pathParameters['id']!),
       ),
-       GoRoute(
+      GoRoute(
+        path: Routes.scan,
+        builder: (context, state) => const ScanScreen(),
+      ),
+      GoRoute(
         path: Routes.foodDetails,
         builder: (context, state) =>
             FoodDetailScreen(itemId: state.pathParameters['id']!),

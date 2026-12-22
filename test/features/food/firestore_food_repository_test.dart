@@ -79,4 +79,10 @@ void main() {
 
     expect(await otherUser.watchItems().first, isEmpty);
   });
+
+   test('addItems ajoute plusieurs aliments en un seul lot', () async {
+    await repository.addItems([yogurt, chicken]);
+
+    expect(await repository.watchItems().first, hasLength(2));
+  });
 }

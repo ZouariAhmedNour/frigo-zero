@@ -35,35 +35,44 @@ class FirestoreFoodRepository implements FoodRepository {
       .handleError((Object error) => throw mapFirestoreError(error));
 
   @override
-  Future<Result<String>> addItem(FoodItem item) => Result.guard(
-        () async {
-          final doc = _items.doc(); // identifiant généré localement
-          await _optimistic(
-            doc.set({
-              ...foodItemToFirestore(item),
-              'createdAt': FieldValue.serverTimestamp(),
-            }),
-          );
-          return doc.id;
-        },
-        onError: mapFirestoreError,
-      );
+  Future<Result<String>> addItem(FoodItem item) => Result.guard(() async {
+    final doc = _items.doc(); // identifiant généré localement
+    await _optimistic(
+      doc.set({
+        ...foodItemToFirestore(item),
+        'createdAt': FieldValue.serverTimestamp(),
+      }),
+    );
+    return doc.id;
+  }, onError: mapFirestoreError);
+
+  @override
+  Future<Result<void>> addItems(List<FoodItem> items) => Result.guard(() {
+    final batch = _firestore.batch();
+    for (final item in items) {
+      batch.set(_items.doc(), {
+        ...foodItemToFirestore(item),
+        'createdAt': FieldValue.serverTimestamp(),
+      });
+    }
+    return _optimistic(batch.commit());
+  }, onError: mapFirestoreError);
 
   @override
   Future<Result<void>> updateItem(FoodItem item) => Result.guard(
-        () => _optimistic(
-          _items
-              .doc(item.id)
-              .set(foodItemToFirestore(item), SetOptions(merge: true)),
-        ),
-        onError: mapFirestoreError,
-      );
+    () => _optimistic(
+      _items
+          .doc(item.id)
+          .set(foodItemToFirestore(item), SetOptions(merge: true)),
+    ),
+    onError: mapFirestoreError,
+  );
 
   @override
   Future<Result<void>> deleteItem(String id) => Result.guard(
-        () => _optimistic(_items.doc(id).delete()),
-        onError: mapFirestoreError,
-      );
+    () => _optimistic(_items.doc(id).delete()),
+    onError: mapFirestoreError,
+  );
 
   /// Écriture optimiste : Firestore applique la modification localement tout
   /// de suite (la liste se met à jour), puis la synchronise avec le serveur.

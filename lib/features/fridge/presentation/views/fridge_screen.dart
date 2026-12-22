@@ -23,6 +23,11 @@ class FridgeScreen extends ConsumerWidget {
       appBar: AppBar(
         title: const Text('Mon frigo'),
         actions: [
+           IconButton(
+            tooltip: 'Scanner un ticket',
+            onPressed: () => context.push(Routes.scan),
+            icon: const Icon(Icons.document_scanner_outlined),
+          ),
           IconButton(
             tooltip: 'Ajouter un aliment',
             onPressed: () => context.push(Routes.newItem),
