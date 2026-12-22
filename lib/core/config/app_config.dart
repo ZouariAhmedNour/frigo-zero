@@ -11,4 +11,7 @@ abstract final class AppConfig {
   /// secret, avec les restrictions configurées sur Cloudinary.
   static const cloudinaryCloudName = 'jdzx8izq';
   static const cloudinaryUploadPreset = 'frigo_zero_avatars';
+
+  /// Modèle Gemini utilisé via Firebase AI Logic (modifiable sans toucher au code).
+  static const geminiModel = 'gemini-3.5-flash-lite';
 }

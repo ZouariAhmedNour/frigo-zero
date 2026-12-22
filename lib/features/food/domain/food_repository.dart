@@ -17,4 +17,7 @@ abstract interface class FoodRepository {
   Future<Result<void>> updateItem(FoodItem item);
 
   Future<Result<void>> deleteItem(String id);
+
+    /// Ajoute plusieurs aliments d'un coup (tout ou rien).
+  Future<Result<void>> addItems(List<FoodItem> items);
 }
