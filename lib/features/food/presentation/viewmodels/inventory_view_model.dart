@@ -43,8 +43,12 @@ final filteredFoodItemsProvider =
   final filter = ref.watch(inventoryFilterProvider);
 
   return switch (ref.watch(foodItemsProvider)) {
-    AsyncData(:final value) =>
-      AsyncData(value.where(filter.matches).toList()),
+     AsyncData(:final value) => AsyncData(
+        value.where(filter.matches).toList()
+          ..sort(
+            (a, b) => a.effectiveExpiryDate.compareTo(b.effectiveExpiryDate),
+          ),
+      ),
     AsyncError(:final error, :final stackTrace) =>
       AsyncError(error, stackTrace),
     _ => const AsyncLoading(),
