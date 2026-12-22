@@ -110,7 +110,7 @@ class _InventoryScreenState extends ConsumerState<InventoryScreen> {
           onDismissed: (_) => _onDismissed(item),
           child: FoodItemTile(
             item: item,
-            onTap: () => context.push(Routes.item(item.id)),
+            onTap: () => context.push(Routes.food(item.id)),
           )
               .animate()
               .fadeIn(duration: 250.ms, delay: (40 * index).ms)

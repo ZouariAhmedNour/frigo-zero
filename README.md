@@ -27,3 +27,4 @@ flutter run
 
 ## Crédits
 Illustrations 3D des aliments : [Fluent Emoji](https://github.com/microsoft/fluentui-emoji) © Microsoft, licence MIT.
+Modèles 3D des aliments : [Food Kit](https://kenney.nl/assets/food-kit) © Kenney, licence CC0.

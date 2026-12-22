@@ -17,4 +17,8 @@ abstract final class Routes {
 
   static String item(String id) => '/item/$id';
   static String get newItem => item(newItemId);
+
+    /// Fiche détail d'un aliment (avec son modèle 3D).
+  static const foodDetails = '/food/:id';
+  static String food(String id) => '/food/$id';
 }

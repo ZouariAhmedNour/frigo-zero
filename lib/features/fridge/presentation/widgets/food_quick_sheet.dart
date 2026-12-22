@@ -64,6 +64,15 @@ class FoodQuickSheet extends ConsumerWidget {
               ],
             ),
             const SizedBox(height: 20),
+              FilledButton.icon(
+              onPressed: () {
+                Navigator.pop(context);
+                router.push(Routes.food(item.id));
+              },
+              icon: const Icon(Icons.view_in_ar_rounded),
+              label: const Text('Voir la fiche 3D'),
+            ),
+            const SizedBox(height: 8),
             FilledButton.tonalIcon(
               onPressed: () {
                 Navigator.pop(context);

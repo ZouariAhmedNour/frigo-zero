@@ -71,6 +71,9 @@ enum FoodAsset {
 
   String get path => 'assets/food/$file.png';
 
+   /// Modèle 3D interactif (Kenney Food Kit, CC0), s'il a été ajouté au projet.
+  String get modelPath => 'assets/models/$file.glb';
+
   /// Illustration d'un aliment : d'après son nom, sinon sa catégorie.
   static FoodAsset resolve(FoodItem item) =>
       fromName(item.name) ?? forCategory(item.category);
