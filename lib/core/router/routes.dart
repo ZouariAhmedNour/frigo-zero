@@ -21,4 +21,6 @@ abstract final class Routes {
     /// Fiche détail d'un aliment (avec son modèle 3D).
   static const foodDetails = '/food/:id';
   static String food(String id) => '/food/$id';
+
+  static const recipes = '/recipes';
 }
