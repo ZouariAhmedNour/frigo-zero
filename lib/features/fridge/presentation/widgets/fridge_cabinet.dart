@@ -1,3 +1,5 @@
+import 'dart:math' as math;
+
 import 'package:flutter/physics.dart';
 import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
@@ -5,9 +7,10 @@ import 'package:material_ui/material_ui.dart';
 import '../../../food/domain/food_item.dart';
 import 'fridge_door.dart';
 import 'fridge_interior.dart';
+import 'fridge_painters.dart';
 
-/// Le frigo complet : intérieur + porte qui pivote en 3D sur sa charnière,
-/// animée par un ressort physique.
+/// Le frigo complet : caisson 3D, intérieur en perspective, et porte qui
+/// pivote sur sa charnière (ressort physique) jusqu'à dépasser l'angle droit.
 class FridgeCabinet extends StatefulWidget {
   const FridgeCabinet({
     super.key,
@@ -24,18 +27,19 @@ class FridgeCabinet extends StatefulWidget {
 
 class _FridgeCabinetState extends State<FridgeCabinet>
     with SingleTickerProviderStateMixin {
-  /// Ressort : raideur (vitesse d'ouverture) et amortissement (rebond).
   static const _spring = SpringDescription(
     mass: 1,
-    stiffness: 140,
-    damping: 14,
+    stiffness: 120,
+    damping: 15,
   );
 
-  /// Angle maximal d'ouverture (≈ 83°).
-  static const _maxAngle = 1.45;
+  /// Angle d'ouverture maximal ≈ 115° : la porte dépasse l'angle droit
+  /// et se range à gauche, sans masquer l'intérieur.
+  static const _maxAngle = 2.0;
 
-  /// 0 = porte fermée, 1 = ouverte. « unbounded » : le ressort peut
-  /// légèrement dépasser 1 pour un rebond naturel.
+  /// Proportions de la face avant (largeur / hauteur).
+  static const _aspectRatio = 0.6;
+
   late final AnimationController _door = AnimationController.unbounded(
     vsync: this,
   );
@@ -52,75 +56,88 @@ class _FridgeCabinetState extends State<FridgeCabinet>
     HapticFeedback.mediumImpact();
     setState(() => _isOpen = !_isOpen);
     _door.animateWith(
-      SpringSimulation(
-        _spring,
-        _door.value,
-        _isOpen ? 1 : 0,
-        _door.velocity,
-      ),
+      SpringSimulation(_spring, _door.value, _isOpen ? 1 : 0, _door.velocity),
     );
   }
 
+  int get _urgentCount => widget.items.where((item) {
+        final freshness = item.freshness();
+        return freshness == Freshness.urgent || freshness == Freshness.expired;
+      }).length;
+
   @override
   Widget build(BuildContext context) {
-    final urgentCount = widget.items.where((item) {
-      final freshness = item.freshness();
-      return freshness == Freshness.urgent || freshness == Freshness.expired;
-    }).length;
-
     return Column(
       children: [
         Expanded(
-          child: Center(
-            child: AspectRatio(
-              aspectRatio: 0.62,
-              child: Stack(
-                clipBehavior: Clip.none,
-                children: [
-                  Positioned.fill(
-                    child: FridgeInterior(
-                      items: widget.items,
-                      light: _door,
-                      onItemTap: widget.onItemTap,
-                    ),
-                  ),
-                  Positioned.fill(
-                    child: AnimatedBuilder(
-                      animation: _door,
-                      builder: (context, door) {
-                        final t = _door.value;
-                        return Transform(
-                          alignment: Alignment.centerLeft, // la charnière
-                          transform: Matrix4.identity()
-                            ..setEntry(3, 2, 0.0012) // perspective
-                            ..rotateY(-t * _maxAngle),
-                          child: IgnorePointer(
-                            ignoring: t > 0.05,
-                            child: DecoratedBox(
-                              position: DecorationPosition.foreground,
-                              decoration: BoxDecoration(
-                                borderRadius: BorderRadius.circular(28),
-                                // La porte s'assombrit en tournant.
-                                color: Colors.black.withValues(
-                                  alpha: (t * 0.25).clamp(0.0, 0.25),
-                                ),
-                              ),
-                              child: door,
-                            ),
-                          ),
-                        );
-                      },
-                      child: FridgeDoor(
-                        urgentCount: urgentCount,
-                        onTap: _toggle,
+            child: LayoutBuilder(
+            builder: (context, constraints) {
+              // Frigo fermé : il occupe un maximum de place, centré.
+              final frontWidth = math.min(
+                constraints.maxWidth / 1.2,
+                constraints.maxHeight / (1 / _aspectRatio + 0.08),
+              );
+              final frontHeight = frontWidth / _aspectRatio;
+              final depth = Offset(frontWidth * 0.10, -frontWidth * 0.08);
+              final front = Rect.fromLTWH(0, -depth.dy, frontWidth, frontHeight);
+
+              // Porte ouverte : elle dépasse d'environ 42 % à gauche.
+              // On « recule la caméra » (réduction + glissement) pour tout voir.
+              final openScale = math.min(
+                1.0,
+                constraints.maxWidth / (frontWidth * 1.55),
+              );
+              final openShift = frontWidth * 0.21 * openScale;
+
+              final fridge = SizedBox(
+                width: frontWidth + depth.dx,
+                height: frontHeight - depth.dy,
+                child: Stack(
+                  clipBehavior: Clip.none,
+                  children: [
+                    Positioned.fill(
+                      child: CustomPaint(
+                        painter: FridgeBodyPainter(front: front, depth: depth),
                       ),
                     ),
-                  ),
-                ],
-              ),
-            ),
+                    Positioned.fromRect(
+                      rect: front.deflate(10),
+                      child: FridgeInterior(
+                        items: widget.items,
+                        light: _door,
+                        onItemTap: widget.onItemTap,
+                      ),
+                    ),
+                    Positioned.fromRect(
+                      rect: front,
+                      child: AnimatedBuilder(
+                        animation: _door,
+                        builder: (context, _) => _buildDoor(),
+                      ),
+                    ),
+                  ],
+                ),
+              );
+
+              return Center(
+                child: AnimatedBuilder(
+                  animation: _door,
+                  builder: (context, child) {
+                    final t = _door.value.clamp(0.0, 1.0);
+                    return Transform.translate(
+                      offset: Offset(openShift * t, 0),
+                      child: Transform.scale(
+                        scale: 1 - (1 - openScale) * t,
+                        child: child,
+                      ),
+                    );
+                  },
+                  child: fridge,
+                ),
+              );
+            },
           ),
-        ),
+        ),  
         const SizedBox(height: 16),
         FilledButton.tonalIcon(
           onPressed: _toggle,
@@ -130,6 +147,43 @@ class _FridgeCabinetState extends State<FridgeCabinet>
           label: Text(_isOpen ? 'Fermer le frigo' : 'Ouvrir le frigo'),
         ),
       ],
+    );
+  }
+
+  Widget _buildDoor() {
+    final t = _door.value;
+    final angle = -t * _maxAngle;
+
+    // Au-delà de 90°, on voit l'intérieur de la porte. Sa face est vue
+    // « de dos » (inversée) : on la retourne de 180° pour la remettre à l'endroit.
+    final showInside = angle.abs() > math.pi / 2;
+    final face = showInside
+        ? Transform(
+            alignment: Alignment.center,
+            transform: Matrix4.rotationY(math.pi),
+            child: const FridgeDoorInside(),
+          )
+        : FridgeDoor(urgentCount: _urgentCount, onTap: _toggle);
+
+    // La porte est la plus sombre quand elle est perpendiculaire à la lumière.
+    final shade = 0.35 * (1 - math.cos(angle).abs());
+
+    return Transform(
+      alignment: Alignment.centerLeft, // la charnière
+      transform: Matrix4.identity()
+        ..setEntry(3, 2, 0.0011) // perspective
+        ..rotateY(angle),
+      child: IgnorePointer(
+        ignoring: t > 0.05,
+        child: DecoratedBox(
+          position: DecorationPosition.foreground,
+          decoration: BoxDecoration(
+            borderRadius: BorderRadius.circular(18),
+            color: Colors.black.withValues(alpha: shade),
+          ),
+          child: face,
+        ),
+      ),
     );
   }
 }

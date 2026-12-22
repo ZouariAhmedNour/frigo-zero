@@ -4,8 +4,8 @@ import '../../../food/domain/food_item.dart';
 import '../../domain/fridge_zone.dart';
 import 'food_sprite.dart';
 
-/// Une zone du frigo : étiquette + aliments défilant horizontalement,
-/// posés sur une étagère en verre (ou dans le bac à légumes).
+/// Une zone du frigo : étiquette + aliments posés sur l'étagère
+/// (ou rangés dans le bac à légumes). Le verre est dessiné par le painter.
 class FridgeShelf extends StatelessWidget {
   const FridgeShelf({
     super.key,
@@ -20,15 +20,17 @@ class FridgeShelf extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final isCrisper = zone == FridgeZone.crisper;
+
     final content = Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         Padding(
-          padding: const EdgeInsets.fromLTRB(12, 6, 12, 0),
+          padding: const EdgeInsets.fromLTRB(10, 6, 10, 0),
           child: Text(
             zone.label.toUpperCase(),
             style: const TextStyle(
-              fontSize: 10,
+              fontSize: 9,
               letterSpacing: 1.2,
               fontWeight: FontWeight.w700,
               color: Color(0xFF7A8C96),
@@ -38,15 +40,20 @@ class FridgeShelf extends StatelessWidget {
         Expanded(
           child: ListView.separated(
             scrollDirection: Axis.horizontal,
-            padding: const EdgeInsets.symmetric(horizontal: 8),
+            padding: const EdgeInsets.symmetric(horizontal: 6),
             itemCount: items.length,
-            separatorBuilder: (_, _) => const SizedBox(width: 6),
-            itemBuilder: (context, index) => Center(
-              child: FittedBox(
-                fit: BoxFit.scaleDown,
-                child: FoodSprite(
-                  item: items[index],
-                  onTap: () => onItemTap(items[index]),
+            separatorBuilder: (_, _) => const SizedBox(width: 4),
+            // Aliments posés sur l'étagère, en bas de leur zone.
+            itemBuilder: (context, index) => Align(
+              alignment: Alignment.bottomCenter,
+              child: Padding(
+                padding: EdgeInsets.only(bottom: isCrisper ? 8 : 6),
+                child: FittedBox(
+                  fit: BoxFit.scaleDown,
+                  child: FoodSprite(
+                    item: items[index],
+                    onTap: () => onItemTap(items[index]),
+                  ),
                 ),
               ),
             ),
@@ -55,38 +62,21 @@ class FridgeShelf extends StatelessWidget {
       ],
     );
 
-    if (zone == FridgeZone.crisper) {
-      return Container(
-        margin: const EdgeInsets.fromLTRB(6, 4, 6, 6),
-        decoration: BoxDecoration(
-          color: const Color(0x3389C9A8),
-          border: Border.all(color: const Color(0x5589C9A8), width: 2),
-          borderRadius: BorderRadius.circular(14),
-        ),
-        child: content,
-      );
-    }
-    return Column(children: [Expanded(child: content), const _GlassShelf()]);
-  }
-}
+    if (!isCrisper) return content;
 
-class _GlassShelf extends StatelessWidget {
-  const _GlassShelf();
-
-  @override
-  Widget build(BuildContext context) {
+    // Bac à légumes : tiroir en plastique translucide.
     return Container(
-      height: 6,
-      margin: const EdgeInsets.symmetric(horizontal: 4),
+      margin: const EdgeInsets.fromLTRB(4, 8, 4, 4),
       decoration: BoxDecoration(
-        borderRadius: BorderRadius.circular(3),
         gradient: const LinearGradient(
-          colors: [Color(0x66FFFFFF), Color(0xAAB9D3DE), Color(0x66FFFFFF)],
+          begin: Alignment.topCenter,
+          end: Alignment.bottomCenter,
+          colors: [Color(0x2689C9A8), Color(0x5589C9A8)],
         ),
-        boxShadow: const [
-          BoxShadow(color: Color(0x22000000), blurRadius: 4, offset: Offset(0, 3)),
-        ],
+        border: Border.all(color: const Color(0x7789C9A8), width: 2),
+        borderRadius: BorderRadius.circular(12),
       ),
+      child: content,
     );
   }
 }
