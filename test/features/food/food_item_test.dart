@@ -67,4 +67,40 @@ void main() {
       expect(opened.copyWith(clearOpenedAt: true).isOpened, isFalse);
     });
   });
+
+    group('aliment ouvert', () {
+    test('un lait ouvert se conserve 3 jours', () {
+      final milk = FoodItem(
+        name: 'Lait',
+        category: FoodCategory.dairy,
+        purchaseDate: DateTime(2026, 12, 19),
+        expiryDate: DateTime(2027, 1, 10),
+        openedAt: DateTime(2026, 12, 19),
+      );
+
+      expect(milk.effectiveExpiryDate, DateTime(2026, 12, 22));
+      expect(milk.daysLeft(today), 3);
+      expect(milk.isShortenedByOpening, isTrue);
+    });
+
+    test('la date de l’emballage reste si elle est plus proche', () {
+      final yogurt = yogurtExpiringOn(DateTime(2026, 12, 20))
+          .copyWith(openedAt: DateTime(2026, 12, 19));
+
+      expect(yogurt.effectiveExpiryDate, DateTime(2026, 12, 20));
+      expect(yogurt.isShortenedByOpening, isFalse);
+    });
+
+    test('ouvrir des œufs ne change rien', () {
+      final eggs = FoodItem(
+        name: 'Œufs',
+        category: FoodCategory.eggs,
+        purchaseDate: DateTime(2026, 12, 19),
+        expiryDate: DateTime(2027, 1, 9),
+        openedAt: DateTime(2026, 12, 19),
+      );
+
+      expect(eggs.effectiveExpiryDate, DateTime(2027, 1, 9));
+    });
+  });
 }

@@ -44,11 +44,25 @@ class FoodItem {
   bool get isOpened => openedAt != null;
   bool get isEstimated => expirySource == ExpirySource.estimated;
 
+  /// Date limite réelle : un aliment ouvert se conserve moins longtemps.
+  /// Ex. lait périmé dans 20 jours, ouvert aujourd'hui → 3 jours.
+  DateTime get effectiveExpiryDate {
+    final opened = openedAt;
+    final days = category.openedShelfLifeDays;
+    if (opened == null || days == null) return expiryDate;
+
+    final limit = DateTime(opened.year, opened.month, opened.day + days);
+    return limit.isBefore(expiryDate) ? limit : expiryDate;
+  }
+
+  /// `true` si l'ouverture a raccourci la date limite.
+  bool get isShortenedByOpening => effectiveExpiryDate != expiryDate;
+
   /// Nombre de jours avant la péremption (négatif si déjà périmé).
   /// [now] est injectable pour les tests.
   int daysLeft([DateTime? now]) {
     final today = _dateOnly(now ?? DateTime.now());
-    return _dateOnly(expiryDate).difference(today).inDays;
+    return _dateOnly(effectiveExpiryDate).difference(today).inDays;
   }
 
   Freshness freshness([DateTime? now]) {
@@ -97,15 +111,15 @@ class FoodItem {
 
   @override
   int get hashCode => Object.hash(
-        id,
-        name,
-        category,
-        quantity,
-        purchaseDate,
-        expiryDate,
-        expirySource,
-        openedAt,
-      );
+    id,
+    name,
+    category,
+    quantity,
+    purchaseDate,
+    expiryDate,
+    expirySource,
+    openedAt,
+  );
 
   @override
   String toString() => 'FoodItem($name, J${daysLeft()}, ${category.name})';
