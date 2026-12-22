@@ -1,5 +1,6 @@
 import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:frigo_zero/features/profile/presentation/views/profile_screen.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../features/auth/data/auth_providers.dart';
@@ -9,7 +10,6 @@ import '../../features/auth/presentation/views/login_screen.dart';
 import '../../features/auth/presentation/views/register_screen.dart';
 import '../../features/auth/presentation/views/splash_screen.dart';
 import '../../features/auth/presentation/views/verify_email_screen.dart';
-import '../../features/auth/presentation/widgets/sign_out_button.dart';
 import '../../features/food/presentation/views/food_form_screen.dart';
 import '../../features/food/presentation/views/inventory_screen.dart';
 import '../widgets/app_shell.dart';
@@ -80,10 +80,7 @@ final routerProvider = Provider<GoRouter>((ref) {
             routes: [
               GoRoute(
                 path: Routes.profile,
-                builder: (context, state) => const PlaceholderScreen(
-                  title: 'Profil',
-                  actions: [SignOutButton()],
-                ),
+                builder: (context, state) => const ProfileScreen(),
               ),
             ],
           ),

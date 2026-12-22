@@ -22,9 +22,20 @@ service cloud.firestore {
         && item.expiryDate is timestamp;
     }
 
+     // Validation du document de profil.
+    function isValidProfile() {
+      let profile = request.resource.data;
+      return (!('displayName' in profile)
+          || (profile.displayName is string && profile.displayName.size() <= 40))
+        && (!('photoUrl' in profile)
+          || (profile.photoUrl is string
+              && profile.photoUrl.matches('https://res[.]cloudinary[.]com/.*')));
+    }
+
     // Document de profil de l'utilisateur (utilisé à la PR 8).
     match /users/{userId} {
-      allow read, write: if isOwner(userId);
+       allow read: if isOwner(userId);
+      allow write: if isOwner(userId) && isValidProfile();
 
       // Ses aliments.
       match /items/{itemId} {
