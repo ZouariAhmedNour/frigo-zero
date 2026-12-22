@@ -47,4 +47,16 @@ void main() {
       expect(Validators.displayName('Ahmed'), isNull);
     });
   });
+
+  group('Validators.itemName', () {
+    test('refuse un nom vide', () {
+      expect(Validators.itemName('  '), isNotNull);
+    });
+    test('refuse plus de 60 caractères', () {
+      expect(Validators.itemName('a' * 61), isNotNull);
+    });
+    test('accepte un nom valide', () {
+      expect(Validators.itemName('Yaourt nature'), isNull);
+    });
+  });
 }

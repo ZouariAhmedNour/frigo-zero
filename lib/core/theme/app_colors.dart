@@ -14,5 +14,8 @@ abstract final class AppColors {
   /// Urgent (2 jours ou moins) : clignote dans le frigo.
   static const urgent = Color(0xFFE5484D);
 
+  /// Périmé : rouge foncé.
+  static const expired = Color(0xFF8E1B2B);
+ 
   static const fridgeBody = Color(0xFFE9F1F4);
 }

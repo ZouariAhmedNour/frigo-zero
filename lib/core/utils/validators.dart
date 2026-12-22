@@ -52,4 +52,11 @@ abstract final class Validators {
     if (name.length > 40) return 'Le nom ne doit pas dépasser 40 caractères.';
     return null;
   }
+
+    static String? itemName(String? value) {
+    final name = value?.trim() ?? '';
+    if (name.isEmpty) return "Le nom de l'aliment est obligatoire.";
+    if (name.length > 60) return '60 caractères maximum.';
+    return null;
+  }
 }
