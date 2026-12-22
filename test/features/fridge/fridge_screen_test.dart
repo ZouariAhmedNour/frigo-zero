@@ -43,6 +43,6 @@ void main() {
     await tester.tap(find.text('Ouvrir le frigo'));
     await tester.pump(const Duration(seconds: 2));
 
-    expect(find.text('Fermer le frigo'), findsOneWidget);
+    expect(find.text('Fermer'), findsOneWidget);
   });
 }
