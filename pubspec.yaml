@@ -47,6 +47,8 @@ dependencies:
   image_picker: ^1.2.4
   cached_network_image: ^4.1.2
   flutter_3d_controller: ^3.0.0
+  google_mlkit_text_recognition: ^1.0.3
+  firebase_ai: ^5.3.0
 
 dev_dependencies:
   flutter_test:
