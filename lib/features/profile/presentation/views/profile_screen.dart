@@ -12,6 +12,8 @@ import '../viewmodels/avatar_view_model.dart';
 import '../viewmodels/edit_name_view_model.dart';
 import '../widgets/edit_name_dialog.dart';
 import '../widgets/profile_avatar.dart';
+import '../../../../core/notifications/reminder_sync.dart';
+import '../../../food/data/food_providers.dart';
 
 class ProfileScreen extends ConsumerWidget {
   const ProfileScreen({super.key});
@@ -72,6 +74,41 @@ class ProfileScreen extends ConsumerWidget {
         await ref.read(editNameViewModelProvider.notifier).save(newName);
     if (success && context.mounted) {
       context.showSuccessSnackBar('Nom mis à jour.');
+    }
+  }
+
+   Future<void> _testReminder(BuildContext context, WidgetRef ref) async {
+    final service = ref.read(notificationServiceProvider);
+    if (!await service.requestPermission()) {
+      if (context.mounted) {
+        context.showErrorSnackBar(
+          'Active les notifications de Frigo Zéro dans les réglages Android.',
+        );
+      }
+      return;
+    }
+
+    final items = switch (ref.read(foodItemsProvider)) {
+      AsyncData(:final value) => value,
+      _ => const [],
+    };
+    if (items.isEmpty) {
+      if (context.mounted) {
+        context.showErrorSnackBar('Ajoute d’abord un aliment au frigo.');
+      }
+      return;
+    }
+
+    final mostUrgent = [...items]
+      ..sort((a, b) => a.effectiveExpiryDate.compareTo(b.effectiveExpiryDate));
+    await service.scheduleDemo(
+      itemId: mostUrgent.first.id,
+      name: mostUrgent.first.name,
+    );
+    if (context.mounted) {
+      context.showSuccessSnackBar(
+        'Rappel dans 10 secondes : tu peux fermer l’app ! ⏰',
+      );
     }
   }
 
@@ -183,7 +220,22 @@ class ProfileScreen extends ConsumerWidget {
               ),
             ],
           ),
+           const SizedBox(height: 32),
+          Text('Rappels', style: theme.textTheme.titleMedium),
+          const SizedBox(height: 4),
+          const ListTile(
+            contentPadding: EdgeInsets.zero,
+            leading: Icon(Icons.notifications_active_outlined),
+            title: Text('Rappels de péremption'),
+            subtitle: Text('2 jours avant et le jour J, à 9 h'),
+          ),
+          OutlinedButton.icon(
+            onPressed: () => _testReminder(context, ref),
+            icon: const Icon(Icons.timer_outlined),
+            label: const Text('Tester un rappel dans 10 secondes'),
+          ),
         ],
+        
       ),
     );
   }
