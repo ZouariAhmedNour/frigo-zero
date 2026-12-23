@@ -1,22 +1,27 @@
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../notifications/reminder_sync.dart';
+
 /// Squelette des écrans principaux : contenu de l'onglet actif
-/// + barre de navigation en bas.
-class AppShell extends StatelessWidget {
+/// + barre de navigation en bas. Active aussi les rappels de péremption.
+class AppShell extends ConsumerWidget {
   const AppShell({super.key, required this.navigationShell});
 
   final StatefulNavigationShell navigationShell;
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
+    // Tant que l'utilisateur est dans l'app, les rappels suivent le frigo.
+    ref.watch(reminderSyncProvider);
+
     return Scaffold(
       body: navigationShell,
       bottomNavigationBar: NavigationBar(
         selectedIndex: navigationShell.currentIndex,
         onDestinationSelected: (index) => navigationShell.goBranch(
           index,
-          // Un 2e appui sur l'onglet actif revient à sa page d'accueil.
           initialLocation: index == navigationShell.currentIndex,
         ),
         destinations: const [
