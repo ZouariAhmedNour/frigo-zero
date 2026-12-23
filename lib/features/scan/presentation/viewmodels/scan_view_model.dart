@@ -6,6 +6,7 @@ import '../../../food/data/food_providers.dart';
 import '../../../food/domain/food_category.dart';
 import '../../data/scan_providers.dart';
 import '../../domain/scanned_item.dart';
+import '../../../food/data/shelf_life_providers.dart';
 
 enum ScanStep { idle, reading, analyzing, review, saving }
 
@@ -93,9 +94,20 @@ class ScanViewModel extends Notifier<ScanState> {
           step: ScanStep.review,
           purchaseDate: value.purchaseDate,
           usedAi: value.usedAi,
-          items: [
+            items: [
             for (final item in value.items)
-              ReviewItem(scanned: item, selected: item.isFood),
+              ReviewItem(
+                // Sans IA, les durées viennent de la catégorie :
+                // on utilise plutôt celles apprises.
+                scanned: value.usedAi
+                    ? item
+                    : item.copyWith(
+                        shelfLifeDays: ref
+                            .read(shelfLifeEstimatorProvider)
+                            .daysFor(item.category),
+                      ),
+                selected: item.isFood,
+              ),
           ],
         );
     }

@@ -18,6 +18,8 @@ import '../../domain/food_category.dart';
 import '../../domain/food_item.dart';
 import '../viewmodels/food_actions_view_model.dart';
 import '../../../scan/presentation/expiry_scanner.dart';
+import '../../data/shelf_life_providers.dart';
+import '../../domain/shelf_life.dart';
 
 /// Ajout (`itemId == 'new'`) ou modification d'un aliment.
 class FoodFormScreen extends ConsumerWidget {
@@ -27,8 +29,11 @@ class FoodFormScreen extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    if (itemId == Routes.newItemId) return FoodForm(initialItem: _newDraft());
-
+    if (itemId == Routes.newItemId) {
+      return FoodForm(
+        initialItem: _newDraft(ref.watch(shelfLifeEstimatorProvider)),
+      );
+    }
     return switch (ref.watch(foodItemProvider(itemId))) {
       AsyncData(value: final FoodItem item) =>
         FoodForm(key: ValueKey(item.id), initialItem: item),
@@ -48,14 +53,14 @@ class FoodFormScreen extends ConsumerWidget {
     };
   }
 
-  static FoodItem _newDraft() {
+    static FoodItem _newDraft(ShelfLifeEstimator estimator) {
     final today = DateUtils.dateOnly(DateTime.now());
     const category = FoodCategory.other;
     return FoodItem(
       name: '',
       category: category,
       purchaseDate: today,
-      expiryDate: category.estimateExpiry(today),
+      expiryDate: estimator.estimate(category, today),
       expirySource: ExpirySource.estimated,
     );
   }
@@ -82,6 +87,8 @@ class _FoodFormState extends ConsumerState<FoodForm> {
 
   bool get _isNew => widget.initialItem.isNew;
 
+  ShelfLifeEstimator get _estimator => ref.read(shelfLifeEstimatorProvider);
+
   @override
   void initState() {
     super.initState();
@@ -107,7 +114,7 @@ class _FoodFormState extends ConsumerState<FoodForm> {
       _category = category;
       // Tant que la date est estimée, elle suit la catégorie.
       if (_expirySource == ExpirySource.estimated) {
-        _expiryDate = category.estimateExpiry(_purchaseDate);
+        _expiryDate = _estimator.estimate(category, _purchaseDate);
       }
     });
   }
@@ -125,7 +132,7 @@ class _FoodFormState extends ConsumerState<FoodForm> {
     setState(() {
       _purchaseDate = picked;
       if (_expirySource == ExpirySource.estimated) {
-        _expiryDate = _category.estimateExpiry(picked);
+        _expiryDate = _estimator.estimate(_category, picked);
       }
     });
   }
@@ -169,8 +176,9 @@ class _FoodFormState extends ConsumerState<FoodForm> {
       clearOpenedAt: _openedAt == null,
     );
 
-    final saved =
-        await ref.read(foodActionsViewModelProvider.notifier).save(item);
+    final saved = await ref
+        .read(foodActionsViewModelProvider.notifier)
+        .save(item, previous: _isNew ? null : widget.initialItem);
     if (!saved || !mounted) return;
 
     context.showSuccessSnackBar(
@@ -212,6 +220,14 @@ class _FoodFormState extends ConsumerState<FoodForm> {
     ref.listenForErrors(foodActionsViewModelProvider, context);
     final isSaving = ref.watch(foodActionsViewModelProvider).isLoading;
     final theme = Theme.of(context);
+    final estimator = ref.watch(shelfLifeEstimatorProvider);
+    // Les durées apprises arrivent après l'ouverture : on met à jour
+    // la date d'un nouvel aliment tant qu'elle est encore estimée.
+    ref.listen(shelfLifeEstimatorProvider, (_, next) {
+      if (_isNew && _expirySource == ExpirySource.estimated) {
+        setState(() => _expiryDate = next.estimate(_category, _purchaseDate));
+      }
+    });
 
     return Scaffold(
       appBar: AppBar(
@@ -318,9 +334,13 @@ class _FoodFormState extends ConsumerState<FoodForm> {
               if (_expirySource == ExpirySource.estimated)
                 Padding(
                   padding: const EdgeInsets.only(left: 56, bottom: 8),
-                  child: Text(
-                    'Estimée selon la catégorie. Touche la date pour '
-                    'saisir celle de l’emballage.',
+                   child: Text(
+                    estimator.isLearned(_category)
+                        ? 'Estimée d’après tes corrections : '
+                            '${estimator.daysFor(_category)} jours pour '
+                            '« ${_category.label} ».'
+                        : 'Estimée selon la catégorie. Touche la date pour '
+                            'saisir celle de l’emballage.',
                     style: theme.textTheme.bodySmall?.copyWith(
                       color: theme.colorScheme.onSurfaceVariant,
                     ),

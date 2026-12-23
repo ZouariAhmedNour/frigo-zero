@@ -14,6 +14,8 @@ import '../widgets/edit_name_dialog.dart';
 import '../widgets/profile_avatar.dart';
 import '../../../../core/notifications/reminder_sync.dart';
 import '../../../food/data/food_providers.dart';
+import '../../../../core/settings/settings_providers.dart';
+import '../widgets/learned_shelf_life_section.dart';
 
 class ProfileScreen extends ConsumerWidget {
   const ProfileScreen({super.key});
@@ -128,6 +130,7 @@ class ProfileScreen extends ConsumerWidget {
     final progress = ref.watch(avatarUploadProgressProvider);
     final isSavingName = ref.watch(editNameViewModelProvider).isLoading;
     final counts = ref.watch(inventoryCountsProvider);
+    final themeMode = ref.watch(themeModeProvider);
     final theme = Theme.of(context);
     final displayName = user.displayName?.trim() ?? '';
 
@@ -211,7 +214,7 @@ class ProfileScreen extends ConsumerWidget {
                 ),
               ),
               const SizedBox(width: 12),
-              Expanded(
+                           Expanded(
                 child: _StatCard(
                   emoji: '🗑️',
                   value: counts[InventoryFilter.expired] ?? 0,
@@ -220,7 +223,7 @@ class ProfileScreen extends ConsumerWidget {
               ),
             ],
           ),
-           const SizedBox(height: 32),
+          const SizedBox(height: 32),
           Text('Rappels', style: theme.textTheme.titleMedium),
           const SizedBox(height: 4),
           const ListTile(
@@ -234,8 +237,34 @@ class ProfileScreen extends ConsumerWidget {
             icon: const Icon(Icons.timer_outlined),
             label: const Text('Tester un rappel dans 10 secondes'),
           ),
+          const SizedBox(height: 32),
+          Text('Apparence', style: theme.textTheme.titleMedium),
+          const SizedBox(height: 12),
+          SegmentedButton<ThemeMode>(
+            segments: const [
+              ButtonSegment(
+                value: ThemeMode.system,
+                icon: Icon(Icons.brightness_auto_outlined),
+                label: Text('Auto'),
+              ),
+              ButtonSegment(
+                value: ThemeMode.light,
+                icon: Icon(Icons.light_mode_outlined),
+                label: Text('Clair'),
+              ),
+              ButtonSegment(
+                value: ThemeMode.dark,
+                icon: Icon(Icons.dark_mode_outlined),
+                label: Text('Sombre'),
+              ),
+            ],
+            selected: {themeMode},
+            onSelectionChanged: (selection) =>
+                ref.read(themeModeProvider.notifier).select(selection.first),
+          ),
+          const SizedBox(height: 32),
+          const LearnedShelfLifeSection(),
         ],
-        
       ),
     );
   }
