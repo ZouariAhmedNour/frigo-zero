@@ -46,4 +46,18 @@ service cloud.firestore {
 
     // Tout le reste est interdit par défaut.
   }
+
+      // Durées de conservation apprises (PR 14).
+    match /users/{userId}/shelfLife/{category} {
+      allow read, delete: if isOwner(userId);
+      allow create, update: if isOwner(userId)
+        && category in ['dairy', 'eggs', 'meat', 'fish', 'vegetables',
+                        'fruits', 'drinks', 'leftovers', 'condiments', 'other']
+        && request.resource.data.keys().hasOnly(['days', 'samples', 'updatedAt'])
+        && request.resource.data.days is int
+        && request.resource.data.days >= 1
+        && request.resource.data.days <= 365
+        && request.resource.data.samples is int
+        && request.resource.data.samples >= 1;
+    }
 }
