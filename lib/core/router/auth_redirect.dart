@@ -6,9 +6,18 @@ import 'routes.dart';
 /// Pages accessibles sans être connecté.
 const _publicRoutes = {Routes.login, Routes.register, Routes.forgotPassword};
 
-/// Décide vers où rediriger selon l'état de connexion.
+/// Décide vers où rediriger selon la présentation et l'état de connexion.
 /// Renvoie `null` pour rester sur la page demandée.
-String? authRedirect(AsyncValue<AppUser?> auth, String location) {
+String? authRedirect(
+  AsyncValue<AppUser?> auth,
+  String location, {
+  bool onboardingDone = true,
+}) {
+  // 0. Premier lancement : présentation de l'app avant tout le reste.
+  if (!onboardingDone) {
+    return location == Routes.onboarding ? null : Routes.onboarding;
+  }
+
   // 1. Firebase restaure encore la session : on attend sur le splash.
   if (auth is AsyncLoading) {
     return location == Routes.splash ? null : Routes.splash;
@@ -29,7 +38,10 @@ String? authRedirect(AsyncValue<AppUser?> auth, String location) {
   }
 
   // 4. Connecté et vérifié : on quitte les pages d'accueil et de connexion.
-  if (isPublic || location == Routes.splash || location == Routes.verifyEmail) {
+  if (isPublic ||
+      location == Routes.splash ||
+      location == Routes.verifyEmail ||
+      location == Routes.onboarding) {
     return Routes.fridge;
   }
   return null;
