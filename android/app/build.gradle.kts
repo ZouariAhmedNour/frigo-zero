@@ -9,7 +9,7 @@ plugins {
 
 android {
     namespace = "com.zouariahmed.frigo_zero"
-    compileSdk = flutter.compileSdkVersion
+    compileSdk = 37
     flutter.ndkVersion
 
     compileOptions {
