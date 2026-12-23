@@ -14,6 +14,14 @@
       },
       "oauth_client": [
         {
+          "client_id": "506683060530-pa0tn5k5lr63evqa2fkn6lenulplv2dm.apps.googleusercontent.com",
+          "client_type": 1,
+          "android_info": {
+            "package_name": "com.zouariahmed.frigo_zero",
+            "certificate_hash": "80ae692b2d71a294ccef631baa39c5c714b63f7a"
+          }
+        },
+        {
           "client_id": "506683060530-qcqv828bpskhklveg41bvtl4f50dpm49.apps.googleusercontent.com",
           "client_type": 1,
           "android_info": {
