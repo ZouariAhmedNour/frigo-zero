@@ -1,7 +1,7 @@
 import 'dart:convert';
 
 import 'package:firebase_ai/firebase_ai.dart';
-
+import 'package:flutter/foundation.dart';
 import '../../../core/error/failure.dart';
 import '../../../core/error/result.dart';
 import '../../../core/utils/text_normalize.dart';
@@ -82,8 +82,10 @@ class GeminiRecipeRepository implements RecipeRepository {
             items,
           );
         },
-        onError: (_) =>
-            const UnknownFailure("Les recettes n'ont pas pu être générées."),
+      onError: (error) {
+          debugPrint('❌ Gemini recettes : $error');
+          return const UnknownFailure("Les recettes n'ont pas pu être générées.");
+        },
       );
 }
 
