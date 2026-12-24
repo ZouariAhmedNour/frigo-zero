@@ -4,13 +4,26 @@
 Scanne ton ticket de caisse, retrouve tes aliments dans un frigo 3D animé,
 reçois un rappel avant qu'ils ne périment et cuisine ce qui reste.
 
-![CI](https://github.com/ZouariAhmedNour/frigo_zero/actions/workflows/ci.yml/badge.svg)
+![CI](https://github.com/ZouariAhmedNour/frigo-zero/actions/workflows/ci.yml/badge.svg)
 
-📱 **[Télécharger l'APK](https://github.com/ZouariAhmedNour/frigo_zero/releases/latest)**
+📱 **[Télécharger l'APK](https://github.com/ZouariAhmedNour/frigo-zero/releases/latest)**
 
-| Frigo 3D | Scan du ticket | Inventaire | Fiche 3D | Recettes | Profil |
-|---|---|---|---|---|---|
-| ![](docs/screenshots/fridge.png) | ![](docs/screenshots/scan.png) | ![](docs/screenshots/inventory.png) | ![](docs/screenshots/food_3d.png) | ![](docs/screenshots/recipes.png) | ![](docs/screenshots/profile.png) |
+<table>
+  <tr>
+    <td align="center"><img src="docs/screenshots/fridge_closed.jpg" width="180" alt="Frigo fermé"><br><sub>Frigo fermé</sub></td>
+    <td align="center"><img src="docs/screenshots/fridge_open.jpg" width="180" alt="Frigo ouvert"><br><sub>Frigo ouvert</sub></td>
+    <td align="center"><img src="docs/screenshots/quick_sheet.jpg" width="180" alt="Actions rapides"><br><sub>Actions rapides</sub></td>
+    <td align="center"><img src="docs/screenshots/food_3d.jpg" width="180" alt="Fiche 3D"><br><sub>Fiche 3D</sub></td>
+    <td align="center"><img src="docs/screenshots/inventory.jpg" width="180" alt="Inventaire"><br><sub>Inventaire</sub></td>
+  </tr>
+  <tr>
+    <td align="center"><img src="docs/screenshots/recipes.jpg" width="180" alt="Recettes"><br><sub>Recettes</sub></td>
+    <td align="center"><img src="docs/screenshots/recipe_details.jpg" width="180" alt="Détail d’une recette"><br><sub>Détail d’une recette</sub></td>
+    <td align="center"><img src="docs/screenshots/profile.jpg" width="180" alt="Profil"><br><sub>Profil</sub></td>
+    <td align="center"><img src="docs/screenshots/login.jpg" width="180" alt="Connexion"><br><sub>Connexion</sub></td>
+    <td align="center"><img src="docs/screenshots/register.jpg" width="180" alt="Inscription"><br><sub>Inscription</sub></td>
+  </tr>
+</table>
 
 ## ✨ Fonctionnalités
 
