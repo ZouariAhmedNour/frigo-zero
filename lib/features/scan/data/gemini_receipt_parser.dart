@@ -1,5 +1,5 @@
 import 'dart:convert';
-
+import 'package:flutter/foundation.dart';
 import 'package:firebase_ai/firebase_ai.dart';
 
 import '../../../core/error/failure.dart';
@@ -74,8 +74,10 @@ class GeminiReceiptParser implements ReceiptParser {
           }
           return receiptFromGeminiJson(jsonDecode(json) as Map<String, dynamic>);
         },
-        onError: (_) =>
-            const UnknownFailure("L'analyse intelligente du ticket a échoué."),
+        onError: (error) {
+          debugPrint('❌ Gemini : $error');
+          return const UnknownFailure("L'analyse intelligente du ticket a échoué.");
+        },
       );
 }
 
